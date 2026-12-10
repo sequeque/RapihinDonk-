@@ -1,5 +1,5 @@
 import { resolveInput } from "../../../lib/inputs.js";
-import { analyzeTemplate, isHeading } from "../../../lib/docx.js";
+import { analyzeTemplate, isHeading, isLabelLine } from "../../../lib/docx.js";
 import { findPlaceholders } from "../../../lib/fill.js";
 
 export const runtime = "nodejs";
@@ -35,7 +35,7 @@ export async function POST(req) {
     // judul bagian yang akan diikuti AI (paragraf judul atau baris judul di dalam tabel formulir)
     const sections = [];
     for (const b of a.blocks) {
-      if (isHeading(b)) sections.push(b.info.text.trim());
+      if (isHeading(b) && !isLabelLine(b.info.text)) sections.push(b.info.text.trim());
       if (b.kind === "table" && b.info.form) for (const r of b.info.rows)
         if (r.length === 1 && r[0].bold && r[0].text.trim() && r[0].text.trim().length <= 60) sections.push(r[0].text.trim());
     }
