@@ -1,5 +1,5 @@
 import { analyzeTemplate, describeTemplate, renderDocument, previewToText } from "../../../lib/docx.js";
-import { defaultTemplateDocx } from "../../../lib/defaultTemplate.js";
+import { paletteDocx as defaultTemplateDocx } from "../../../lib/defaultTemplate.js";
 import { fillDocx } from "../../../lib/fill.js";
 import { defaultCertDocx } from "../../../lib/defaultTemplate.js";
 import { planDocument, MODEL } from "../../../lib/ai.js";

@@ -128,16 +128,38 @@ export function TemplatePicker({ type, t, set, saved, onForget }) {
   );
 }
 
+/** Input nama berbentuk chip (Enter / koma untuk menambah). */
+function NameChips({ names, onChange }) {
+  const [p, setP] = useState("");
+  const add = (v) => {
+    const list = v.split(",").map((x) => x.trim()).filter((x) => x && !names.includes(x));
+    if (list.length) onChange([...names, ...list]);
+    setP("");
+  };
+  return (
+    <div className="chipsin">
+      {names.map((x) => (
+        <span key={x} className="pc"><i>{x[0]?.toUpperCase()}</i>{x}
+          <button type="button" aria-label={`Hapus ${x}`} onClick={() => onChange(names.filter((y) => y !== x))}><Icon name="i-x" /></button></span>
+      ))}
+      <input value={p} placeholder="+ ketik nama, Enter" onChange={(e) => { if (e.target.value.endsWith(",")) add(e.target.value); else setP(e.target.value); }}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(p); } if (e.key === "Backspace" && !p && names.length) onChange(names.slice(0, -1)); }}
+        onBlur={() => p && add(p)} onPaste={(e) => { const t = e.clipboardData.getData("text"); if (/[,\n]/.test(t)) { e.preventDefault(); add(t.replace(/\n/g, ",")); } }} />
+    </div>
+  );
+}
+
 // ---------- Notulen ----------
 export function MomForm({ s, set, tplPicker }) {
   const m = s.meta;
   const setMeta = (patch) => set({ meta: { ...m, ...patch } });
-  const [p, setP] = useState("");
-  const addPeserta = (v) => { const name = v.trim().replace(/,$/, ""); if (name && !m.peserta.includes(name)) setMeta({ peserta: [...m.peserta, name] }); setP(""); };
+  const ext = m.eksternal;
+  const setExt = (i, patch) => setMeta({ eksternal: ext.map((g, k) => (k === i ? { ...g, ...patch } : g)) });
+  const nPeserta = m.internal.length + ext.reduce((n, g) => n + g.names.length, 0);
   return (
     <>
       <Section n={1} done title="Template" meta={s.tpl.mode === "saved" ? "tersimpan di browser" : undefined}>{tplPicker}</Section>
-      <Section n={2} done={!!(m.judul || m.tanggal || m.peserta.length)} title="Detail rapat" meta="opsional, dilengkapi AI dari catatan">
+      <Section n={2} done={!!(m.judul || m.tanggal || nPeserta)} title="Detail rapat" meta="opsional, dilengkapi AI dari catatan">
         <div className="fg">
           {s.tpl.mode === "builtin" && <>
             <Field label="Nama organisasi (kop)" opt><input className="inp" value={m.org} onChange={(e) => setMeta({ org: e.target.value })} placeholder="PT / instansi / komunitas" /></Field>
@@ -152,17 +174,21 @@ export function MomForm({ s, set, tplPicker }) {
           </div>
           <Field label="Pimpinan rapat"><input className="inp" value={m.pimpinan} onChange={(e) => setMeta({ pimpinan: e.target.value })} /></Field>
           <Field label="Notulis"><input className="inp" value={m.notulis} onChange={(e) => setMeta({ notulis: e.target.value })} /></Field>
-          <div className="f full"><span>Peserta</span>
-            <div className="chipsin">
-              {m.peserta.map((x) => (
-                <span key={x} className="pc"><i>{x[0]?.toUpperCase()}</i>{x}
-                  <button type="button" aria-label={`Hapus ${x}`} onClick={() => setMeta({ peserta: m.peserta.filter((y) => y !== x) })}><Icon name="i-x" /></button></span>
-              ))}
-              <input value={p} placeholder="+ ketik nama, Enter" onChange={(e) => { if (e.target.value.endsWith(",")) addPeserta(e.target.value); else setP(e.target.value); }}
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPeserta(p); } if (e.key === "Backspace" && !p && m.peserta.length) setMeta({ peserta: m.peserta.slice(0, -1) }); }}
-                onBlur={() => p && addPeserta(p)} />
-            </div>
+          <div className="f full pgroup"><span>Peserta internal</span>
+            <input className="inp" value={m.internalOrg} onChange={(e) => setMeta({ internalOrg: e.target.value })}
+              placeholder={m.org ? `Nama kantor (mis. ${m.org})` : "Nama kantor / unit penyelenggara, mis. PT Sinar Abadi"} />
+            <NameChips names={m.internal} onChange={(internal) => setMeta({ internal })} />
           </div>
+          {ext.map((g, i) => (
+            <div className="f full pgroup" key={i}><span>Peserta eksternal{ext.length > 1 ? ` ${i + 1}` : ""}
+              {ext.length > 1 && <button type="button" className="lnk" onClick={() => setMeta({ eksternal: ext.filter((_, k) => k !== i) })}>hapus</button>}</span>
+              <input className="inp" value={g.org} onChange={(e) => setExt(i, { org: e.target.value })} placeholder="Nama instansi tamu, mis. PT Mitra Bangun / Dinas …" />
+              <NameChips names={g.names} onChange={(names) => setExt(i, { names })} />
+            </div>
+          ))}
+          <div className="f full"><button type="button" className="addgrp" onClick={() => setMeta({ eksternal: [...ext, { org: "", names: [] }] })}>
+            + Tambah pihak eksternal lain</button>
+            <p className="hint" style={{ marginTop: 6 }}>Boleh dikosongkan: AI akan mencoba membagi peserta dari catatan.</p></div>
         </div>
       </Section>
       <Section n={3} done={!!s.src} title="Catatan rapat mentah">
