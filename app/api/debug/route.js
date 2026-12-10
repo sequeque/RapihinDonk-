@@ -1,5 +1,5 @@
 import { analyzeTemplate, describeTemplate, renderDocument, previewToText } from "../../../lib/docx.js";
-import { builtinTemplate } from "../../../lib/defaultTemplate.js";
+import { builtinTemplate, paletteDocx } from "../../../lib/defaultTemplate.js";
 import { planDocument, MODEL } from "../../../lib/ai.js";
 import { CORP_DOCX, CORP_PDF } from "../../../lib/fixtures.js";
 
@@ -23,7 +23,7 @@ export async function GET(req) {
   try {
     const builtin = kind === "builtin";
     const usingDefault = kind === "pdf";
-    const buf = kind === "corp" ? Buffer.from(CORP_DOCX, "base64") : builtinTemplate("mom");
+    const buf = kind === "corp" ? Buffer.from(CORP_DOCX, "base64") : kind === "pdf" ? paletteDocx() : builtinTemplate("mom");
     const tpl = analyzeTemplate(buf);
     const fields = u.searchParams.get("fields") ? {
       "Peserta internal (PT Sinar Abadi Logistik)": ["Hendra", "Rina", "Joko", "Sari"],

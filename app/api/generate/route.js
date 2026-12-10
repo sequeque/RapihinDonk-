@@ -1,6 +1,6 @@
 import { resolveInput } from "../../../lib/inputs.js";
 import { analyzeTemplate, describeTemplate, renderDocument, previewToText } from "../../../lib/docx.js";
-import { builtinTemplate } from "../../../lib/defaultTemplate.js";
+import { builtinTemplate, paletteDocx } from "../../../lib/defaultTemplate.js";
 import { planDocument } from "../../../lib/ai.js";
 
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function POST(req) {
       resolveInput(source, docType === "surat" ? "Isi pokok surat" : "Catatan rapat"),
     ]);
     const usingDefault = !builtin && tplIn.type !== "docx";
-    const tpl = analyzeTemplate(builtin || usingDefault ? builtinTemplate(docType) : tplIn.buffer);
+    const tpl = analyzeTemplate(builtin ? builtinTemplate(docType) : usingDefault ? paletteDocx() : tplIn.buffer);
     const plan = await planDocument({
       docType,
       templateDescription: describeTemplate(tpl),

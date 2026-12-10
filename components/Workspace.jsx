@@ -61,6 +61,20 @@ function autoMap(placeholders, columns, prev, builtin) {
   return out;
 }
 
+/** Peserta per kelompok → isian untuk AI, mis. "Peserta internal (PT A)": [..]. */
+function pesertaFields(m) {
+  const out = {};
+  const intOrg = m.internalOrg.trim() || m.org.trim();
+  if (m.internal.length) out[`Peserta INTERNAL${intOrg ? ` – ${intOrg}` : " (nama kantor belum diisi)"}`] = m.internal;
+  else if (intOrg) out["Instansi internal (penyelenggara)"] = intOrg;
+  m.eksternal.forEach((g, i) => {
+    const org = g.org.trim();
+    if (g.names.length) out[`Peserta EKSTERNAL${org ? ` – ${org}` : ` ${i + 1} (nama instansi belum diisi)`}`] = g.names;
+    else if (org) out[`Instansi eksternal ${i + 1}`] = org;
+  });
+  return out;
+}
+
 export default function Workspace({ type, s, set, go }) {
   const doc = DOCS[type];
   const [saved, setSaved] = useState(null);
@@ -110,7 +124,7 @@ export default function Workspace({ type, s, set, go }) {
   }
 
   // ---- progres isian ----
-  const checks = type === "mom" ? [tplReady(s.tpl), !!(s.meta.judul || s.meta.tanggal || s.meta.peserta.length), !!s.src, true]
+  const checks = type === "mom" ? [tplReady(s.tpl), !!(s.meta.judul || s.meta.tanggal || (s.meta.internal.length || s.meta.eksternal.some((g) => g.names.length))), !!s.src, true]
     : type === "surat" ? [tplReady(s.tpl), !!(s.meta.nomor || s.meta.perihal), !!s.isi.trim(), !!s.meta.ttdNama, true]
     : [tplReady(s.tpl), !!s.table, placeholders.length > 0 && placeholders.every((p) => mapReady(s.mapping[p])), true];
   const filled = checks.filter(Boolean).length;
@@ -157,7 +171,8 @@ export default function Workspace({ type, s, set, go }) {
           "Nama organisasi (kop)": s.tpl.mode === "builtin" ? m.org : "",
           "Alamat organisasi": s.tpl.mode === "builtin" ? m.orgAddr : "",
           "Judul rapat": m.judul, "Hari, tanggal": fmtDate(m.tanggal), "Waktu mulai": fmtTime(m.waktu),
-          "Tempat": [m.tempatJenis, m.tempat].filter(Boolean).join(": "), "Pimpinan rapat": m.pimpinan, "Notulis": m.notulis, "Peserta": m.peserta,
+          "Tempat": [m.tempatJenis, m.tempat].filter(Boolean).join(": "), "Pimpinan rapat": m.pimpinan, "Notulis": m.notulis,
+          ...pesertaFields(m),
         } : {
           "Jenis surat": s.jenis, "Nama organisasi (kop)": s.tpl.mode === "builtin" ? m.org : "", "Alamat & kontak organisasi": s.tpl.mode === "builtin" ? m.orgAddr : "",
           "Nomor": m.nomor, "Tanggal surat": fmtDate(m.tanggal, false), "Kota surat": m.kota, "Lampiran": m.lampiran, "Sifat": m.sifat,
