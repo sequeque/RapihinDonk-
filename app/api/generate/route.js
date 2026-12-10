@@ -21,6 +21,7 @@ export async function POST(req) {
     ]);
     const usingDefault = !builtin && tplIn.type !== "docx";
     const tpl = analyzeTemplate(builtin ? builtinTemplate(docType) : usingDefault ? paletteDocx() : tplIn.buffer);
+    tpl.palette = usingDefault;
     const plan = await planDocument({
       docType,
       templateDescription: describeTemplate(tpl),

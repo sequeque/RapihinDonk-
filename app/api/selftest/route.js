@@ -20,6 +20,7 @@ export async function GET() {
   const t0 = Date.now();
   try {
     const tpl = analyzeTemplate(defaultTemplateDocx());
+    tpl.palette = true;
     const plan = await planDocument({
       templateDescription: describeTemplate(tpl),
       templateSource: { type: "text", text: "Notulen rapat standar: judul, identitas rapat (hari/tanggal, waktu, tempat, peserta), pembahasan, tabel tindak lanjut, tanda tangan notulis." },
