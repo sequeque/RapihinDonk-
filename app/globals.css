@@ -585,6 +585,12 @@ html[data-theme="light"] .err{color:#b42318}
 @media (max-width:1020px){.search{display:flex;min-width:0;width:200px}.mrow{grid-template-columns:96px 12px 1fr}}
 @media (max-width:640px){.nav .search{display:none}.wsbar{padding:10px 14px;gap:10px}.wsbar .ttl small{display:none}}
 
+/* pratinjau .docx asli */
+.docx-view{max-width:100%;overflow-x:auto;min-height:200px}
+.docx-view.loading{opacity:.4}
+.docx-view .dx-wrapper{background:transparent!important;padding:0!important;display:flex;flex-direction:column;align-items:center}
+.docx-view section.dx{box-shadow:var(--shadow),0 0 0 1px rgba(0,0,0,.05);margin:0 auto 18px!important;border-radius:4px;color:#111}
+
 /* cetak: hanya dokumen */
 @media print{
   @page{margin:12mm}
@@ -595,6 +601,9 @@ html[data-theme="light"] .err{color:#b42318}
   body[data-print="doc"] .stage-wrap{position:static;height:auto;padding:0}
   body[data-print="doc"] .stage{border:0;background:none;padding:0;overflow:visible}
   body[data-print="doc"] .paper{box-shadow:none;max-width:none;padding:0;animation:none}
+  body[data-print="doc"] .docx-view{zoom:1!important}
+  body[data-print="doc"] .docx-view .dx-wrapper{background:none!important;padding:0!important}
+  body[data-print="doc"] .docx-view section.dx{box-shadow:none!important;margin:0!important;break-after:page}
   body[data-print="cert"] #ws>*:not(.print-certs){display:none!important}
   body[data-print="cert"] .print-certs{display:block}
   .print-page{page:cert;break-after:page;box-shadow:none!important;max-width:none;width:100%;animation:none!important}

@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 
 function Inline({ text }) {
   // **tebal** + tab (label ⇥ isi)
@@ -73,4 +74,46 @@ export function CertCard({ v, placeholders, fileName }) {
       </dl>
     </div>
   );
+}
+
+/**
+ * Pratinjau dari file .docx yang sebenarnya (tab, penomoran otomatis, kop, logo, tabel
+ * tampil seperti di Word). Bila gagal, kembali ke pratinjau perkiraan.
+ */
+export function DocxView({ base64, fallback }) {
+  const ref = useRef(null);
+  const [state, setState] = useState("loading");
+  const fit = () => {
+    const box = ref.current, page = box?.querySelector("section");
+    if (!box || !page) return;
+    box.style.zoom = "";
+    const z = Math.min(1, (box.clientWidth - 4) / page.offsetWidth);
+    if (z < 1) box.style.zoom = String(z);
+  };
+  useEffect(() => {
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const { renderAsync } = await import("docx-preview");
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        if (!live || !ref.current) return;
+        ref.current.innerHTML = "";
+        await renderAsync(bytes, ref.current, undefined, {
+          className: "dx", inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true,
+          renderHeaders: true, renderFooters: true, useBase64URL: true, experimental: true,
+        });
+        if (live) { setState("ok"); fit(); }
+      } catch (e) {
+        console.error(e);
+        if (live) setState("fail");
+      }
+    })();
+    return () => { live = false; };
+  }, [base64]);
+  if (state === "fail") return fallback;
+  return <div className={`docx-view print-doc ${state}`} ref={ref} />;
 }

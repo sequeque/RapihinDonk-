@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon, ThemeToggle } from "./ui";
 import { DOCS } from "./Menu";
 import { CertForm, MomForm, SuratForm, TemplatePicker, mapReady } from "./forms";
-import { CertBuiltin, CertCard, Paper } from "./Preview";
+import { DocxView, CertBuiltin, CertCard, Paper } from "./Preview";
 import { DOCX_MIME, b64ToBytes, downloadBlob, loadSavedTemplate, makeZip, plain, post, pushHistory, removeTemplate, romanMonth, saveTemplate, todayLong } from "./client";
 
 export const CERT_BUILTIN = ["Nomor", "Nama", "Peran", "Acara", "Tanggal", "Tempat", "Jabatan", "Penandatangan"];
@@ -288,8 +288,8 @@ export default function Workspace({ type, s, set, go }) {
               <div className="p-done">
                 {r.notes?.length > 0 && <div className="notes"><span>⚠️</span><div><b>Perlu dicek sebelum dibagikan</b><ul>{r.notes.map((n, i) => <li key={i}>{n}</li>)}</ul></div></div>}
                 {r.usingDefault && <div className="notes info"><span>ℹ️</span><div>Template berupa PDF/teks: susunan, judul, tabel, dan perataan ditiru semirip mungkin, tetapi font dan warna tidak bisa disalin persis dari PDF. Untuk hasil identik, unggah template versi Word (.docx).</div></div>}
-                <Paper blocks={r.preview} />
-                <p className="hint center">Pratinjau ini perkiraan. File .docx memakai format asli template (kop, font, tabel, logo).</p>
+                {r.docxBase64 ? <DocxView base64={r.docxBase64} fallback={<Paper blocks={r.preview} />} /> : <Paper blocks={r.preview} />}
+                <p className="hint center">Pratinjau dari file .docx hasil. Tampilan di Word bisa sedikit berbeda (font yang tidak terpasang di browser diganti).</p>
               </div>
             )}
             {showCertPreview && (

@@ -1,8 +1,20 @@
 import { resolveInput } from "../../../lib/inputs.js";
-import { analyzeTemplate, describeTemplate, renderDocument, previewToText, tableInfo } from "../../../lib/docx.js";
+import { analyzeTemplate, describeTemplate, renderDocument, previewToText, tableInfo, isHeading } from "../../../lib/docx.js";
 import { addKit } from "../../../lib/kit.js";
 import { builtinTemplate, paletteDocx } from "../../../lib/defaultTemplate.js";
 import { planDocument } from "../../../lib/ai.js";
+
+/** Tingkat judul per blok: -1 = judul bagian template, 0 = topik (1.), 1 = subtopik (a.). */
+function headingLevels(tpl) {
+  const lv = {};
+  for (const b of tpl.blocks) {
+    if (b.kind !== "p") continue;
+    if (b.kit && /^Topik/.test(b.info.kitLabel || "")) lv[b.id] = 0;
+    else if (b.kit && /^Subtopik/.test(b.info.kitLabel || "")) lv[b.id] = 1;
+    else if (isHeading(b)) lv[b.id] = -1;
+  }
+  return lv;
+}
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -34,6 +46,7 @@ export async function POST(req) {
       builtin,
       fields,
       options,
+      headingLevels: headingLevels(tpl),
     });
     const { docx, preview } = renderDocument(tpl, plan);
     const fb = docType === "surat" ? "Surat" : "Notulen";
