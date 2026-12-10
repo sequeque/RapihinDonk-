@@ -19,7 +19,6 @@ const fmtDate = (iso, weekday = true) => {
   const d = new Date(`${iso}T00:00:00`);
   return isNaN(d) ? iso : d.toLocaleDateString("id-ID", { ...(weekday ? { weekday: "long" } : {}), day: "numeric", month: "long", year: "numeric" });
 };
-const fmtTime = (t) => (t ? `${t.replace(":", ".")} WIB` : "");
 
 const tplReady = (t) => t.mode !== "upload" || (!!t.input && t.info?.ok);
 const tplInput = (t, saved) => t.mode === "builtin" ? { kind: "builtin" } : t.mode === "saved" ? saved?.input : plain(t.input);
@@ -170,7 +169,7 @@ export default function Workspace({ type, s, set, go }) {
         const fields = type === "mom" ? {
           "Nama organisasi (kop)": s.tpl.mode === "builtin" ? m.org : "",
           "Alamat organisasi": s.tpl.mode === "builtin" ? m.orgAddr : "",
-          "Judul rapat": m.judul, "Hari, tanggal": fmtDate(m.tanggal), "Waktu mulai": fmtTime(m.waktu),
+          "Judul rapat": m.judul, "Hari, tanggal": fmtDate(m.tanggal), "Waktu": m.waktu.trim(),
           "Tempat": m.tempat.trim(), "Jenis rapat": m.tempatJenis.toLowerCase(), "Pimpinan rapat": m.pimpinan, "Notulis": m.notulis,
           ...pesertaFields(m),
         } : {

@@ -167,7 +167,7 @@ export function MomForm({ s, set, tplPicker }) {
           </>}
           <Field label="Judul rapat" full><input className="inp" value={m.judul} onChange={(e) => setMeta({ judul: e.target.value })} placeholder="mis. Rapat Koordinasi Mingguan" /></Field>
           <Field label="Tanggal"><span className="in-ic"><Icon name="i-cal" /><input className="inp" type="date" value={m.tanggal} onChange={(e) => setMeta({ tanggal: e.target.value })} /></span></Field>
-          <Field label="Waktu"><span className="in-ic"><Icon name="i-clock" /><input className="inp" type="time" value={m.waktu} onChange={(e) => setMeta({ waktu: e.target.value })} /></span></Field>
+          <Field label="Waktu"><span className="in-ic"><Icon name="i-clock" /><input className="inp" value={m.waktu} onChange={(e) => setMeta({ waktu: e.target.value })} placeholder="mis. 10.00 – 11.30 WIB" /></span></Field>
           <div className="f full"><span>Tempat</span>
             <Seg value={m.tempatJenis} onChange={(v) => setMeta({ tempatJenis: v === m.tempatJenis ? "" : v })} items={[["Luring", "Luring"], ["Daring", "Daring"], ["Hybrid", "Hybrid"]]} />
             <input className="inp" value={m.tempat} onChange={(e) => setMeta({ tempat: e.target.value })} placeholder={m.tempatJenis === "Luring" ? "Ruang rapat / alamat" : "Zoom / Google Meet / …"} />
