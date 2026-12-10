@@ -1,5 +1,5 @@
 import { resolveInput } from "../../../lib/inputs.js";
-import { analyzeTemplate } from "../../../lib/docx.js";
+import { analyzeTemplate, isHeading } from "../../../lib/docx.js";
 import { findPlaceholders } from "../../../lib/fill.js";
 
 export const runtime = "nodejs";
@@ -31,7 +31,16 @@ export async function POST(req) {
     const img = a.blocks.filter((b) => b.info.image).length;
     const hasHeader = [...a.files.keys()].some((k) => /^word\/header\d*\.xml$/.test(k));
     const title = a.blocks.find((b) => b.kind === "p" && b.info.text.trim())?.info.text.trim();
-    const detected = [hasHeader && "Kop/header", img && "Logo/gambar", tb && `${tb} tabel`, `${p} paragraf`].filter(Boolean);
+    const forms = a.blocks.filter((b) => b.kind === "table" && b.info.form).length;
+    // judul bagian yang akan diikuti AI (paragraf judul atau baris judul di dalam tabel formulir)
+    const sections = [];
+    for (const b of a.blocks) {
+      if (isHeading(b)) sections.push(b.info.text.trim());
+      if (b.kind === "table" && b.info.form) for (const r of b.info.rows)
+        if (r.length === 1 && r[0].bold && r[0].text.trim() && r[0].text.trim().length <= 60) sections.push(r[0].text.trim());
+    }
+    const detected = [hasHeader && "Kop/header", img && "Logo/gambar", forms && "Formulir berbentuk tabel", tb && `${tb} tabel`, `${p} paragraf`,
+      sections.length && `Bagian: ${sections.slice(0, 8).join(" · ")}${sections.length > 8 ? " …" : ""}`].filter(Boolean);
     return Response.json({
       type: "docx",
       fileBase64, // link Google Docs dikembalikan sebagai file agar bisa disimpan di browser
