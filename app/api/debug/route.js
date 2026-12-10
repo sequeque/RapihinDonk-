@@ -41,8 +41,9 @@ export async function GET(req) {
   const key = q.get("key") || "x";
   if (q.get("start")) {
     J[key] = { pending: true };
-    after(async () => { J[key] = await job(q.get("style") || "baku", q); });
+    after(async () => { J[key] = await job(q.get("style") || "baku", q); console.log("DEBUGRESULT " + key + " " + JSON.stringify(J[key])); });
     return Response.json({ started: key });
   }
+  if (q.get("sync")) return Response.json(await job(q.get("style") || "baku", q));
   return Response.json(J[key] ?? { missing: key, have: Object.keys(J) });
 }
