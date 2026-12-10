@@ -585,7 +585,15 @@ html[data-theme="light"] .err{color:#b42318}
 @media (max-width:1020px){.search{display:flex;min-width:0;width:200px}.mrow{grid-template-columns:96px 12px 1fr}}
 @media (max-width:640px){.nav .search{display:none}.wsbar{padding:10px 14px;gap:10px}.wsbar .ttl small{display:none}}
 
-/* pratinjau .docx asli */
+/* pratinjau .docx asli: font Office yang tidak terpasang di browser diganti padanan terdekat */
+@font-face{font-family:"Aptos";src:local("Aptos"),local("Segoe UI"),local("Helvetica Neue"),local("Arial"),local("Liberation Sans")}
+@font-face{font-family:"Aptos";font-weight:700;src:local("Aptos Bold"),local("Segoe UI Bold"),local("Helvetica Neue Bold"),local("Arial Bold"),local("Liberation Sans Bold")}
+@font-face{font-family:"Aptos Display";src:local("Aptos Display"),local("Segoe UI"),local("Helvetica Neue"),local("Arial"),local("Liberation Sans")}
+@font-face{font-family:"Calibri";src:local("Calibri"),local("Carlito"),local("Segoe UI"),local("Arial"),local("Liberation Sans")}
+@font-face{font-family:"Calibri";font-weight:700;src:local("Calibri Bold"),local("Carlito Bold"),local("Segoe UI Bold"),local("Arial Bold"),local("Liberation Sans Bold")}
+@font-face{font-family:"Calibri Light";src:local("Calibri Light"),local("Carlito"),local("Segoe UI Light"),local("Arial")}
+@font-face{font-family:"Cambria";src:local("Cambria"),local("Caladea"),local("Georgia"),local("Times New Roman")}
+.docx-view section.dx{font-family:Arial,"Liberation Sans",sans-serif}
 .docx-view{max-width:100%;overflow-x:auto;min-height:200px}
 .docx-view.loading{opacity:.4}
 .docx-view .dx-wrapper{background:transparent!important;padding:0!important;display:flex;flex-direction:column;align-items:center}

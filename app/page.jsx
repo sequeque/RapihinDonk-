@@ -10,7 +10,7 @@ const base = { tpl: emptyTpl, tplInit: false, status: "empty", error: "", result
 
 const INITIAL = {
   mom: { ...base, srcMode: "text", src: null,
-    meta: { org: "", orgAddr: "", judul: "", tanggal: "", waktu: "", tempatJenis: "Luring", tempat: "", pimpinan: "", notulis: "",
+    meta: { org: "", orgAddr: "", judul: "", tanggal: "", waktu: "", tempatJenis: "", tempat: "", pimpinan: "", notulis: "",
       internalOrg: "", internal: [], eksternal: [{ org: "", names: [] }] } },
   surat: { ...base, jenis: "Undangan", isi: "",
     meta: { org: "", orgAddr: "", nomor: "", tanggal: "", lampiran: "", sifat: "Biasa", perihal: "", kepada: "", ttdNama: "", ttdJabatan: "", kota: "" } },
