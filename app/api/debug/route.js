@@ -1,5 +1,5 @@
 import { planDocument, MODEL } from "../../../lib/ai.js";
-import { DESC } from "../../../lib/fixtures.js";
+import { DESC, CORP, FORM } from "../../../lib/fixtures.js";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 const NOTES = `mom meeting koordinasi kesiapan go live aplikasi Nusa x vendor (Lintas Digital), selasa 8/12 jam 10-11.30 via zoom
@@ -20,10 +20,11 @@ action:
 - vendor revisi fase 1 + kirim form sign off
 - meeting bahas UAT ujian (admin, peserta, sanggahan) - nusa & vendor
 - siapin komunikasi ke anggota sblm go live - nusa`;
-export async function GET() {
+export async function GET(req) {
+  const k = new URL(req.url).searchParams.get("tpl");
   const t0 = Date.now();
   try {
-    const plan = await planDocument({ docType: "mom", templateDescription: DESC, templateSource: { type: "docx" },
+    const plan = await planDocument({ docType: "mom", templateDescription: k === "corp" ? CORP : k === "form" ? FORM : DESC, templateSource: { type: "docx" },
       raw: { type: "text", text: NOTES }, usingDefault: false, builtin: false, options: { style: "baku" } });
     return Response.json({ ok: true, model: MODEL, ms: Date.now() - t0, plan });
   } catch (err) { return Response.json({ ok: false, error: String(err?.message || err) }, { status: 500 }); }
