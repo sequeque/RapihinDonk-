@@ -171,7 +171,7 @@ export default function Workspace({ type, s, set, go }) {
           "Nama organisasi (kop)": s.tpl.mode === "builtin" ? m.org : "",
           "Alamat organisasi": s.tpl.mode === "builtin" ? m.orgAddr : "",
           "Judul rapat": m.judul, "Hari, tanggal": fmtDate(m.tanggal), "Waktu mulai": fmtTime(m.waktu),
-          "Tempat": [m.tempatJenis, m.tempat].filter(Boolean).join(": "), "Pimpinan rapat": m.pimpinan, "Notulis": m.notulis,
+          "Tempat": m.tempat.trim(), "Jenis rapat": m.tempatJenis.toLowerCase(), "Pimpinan rapat": m.pimpinan, "Notulis": m.notulis,
           ...pesertaFields(m),
         } : {
           "Jenis surat": s.jenis, "Nama organisasi (kop)": s.tpl.mode === "builtin" ? m.org : "", "Alamat & kontak organisasi": s.tpl.mode === "builtin" ? m.orgAddr : "",

@@ -98,7 +98,7 @@ export function DocxView({ base64, fallback }) {
     let live = true;
     (async () => {
       try {
-        const { renderAsync } = await import("docx-preview");
+        const { renderAsync } = await import("../lib/vendor/docx-preview.mjs");
         const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
         if (!live || !ref.current) return;
         ref.current.innerHTML = "";
@@ -106,6 +106,8 @@ export function DocxView({ base64, fallback }) {
           className: "dx", inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true,
           renderHeaders: true, renderFooters: true, useBase64URL: true, experimental: true,
         });
+        // docx-preview menghitung tab 500 ms setelah render; zoom diterapkan sesudahnya
+        await new Promise((r) => setTimeout(r, 650));
         if (live) { setState("ok"); fit(); }
       } catch (e) {
         console.error(e);
