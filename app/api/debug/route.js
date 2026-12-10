@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { planDocument } from "../../../lib/ai.js";
 import { DESC } from "../../../lib/fixtures.js";
 export const runtime = "nodejs";
@@ -23,9 +24,8 @@ action:
 - meeting bahas UAT ujian (admin, peserta, sanggahan) - nusa & vendor
 - siapin komunikasi ke anggota sblm go live - nusa`;
 const LV = { 18: 0, 19: 1, 4: -1, 12: -1 };
-export async function GET(req) {
-  const q = new URL(req.url).searchParams;
-  const style = q.get("style") || "baku";
+const J = (globalThis.__jobs ??= {});
+async function job(style, q) {
   const fields = q.get("f") ? { "Tempat": "Ruang Rapat Lt. 5", "Jenis rapat": "hybrid", "Notulis": "Tika" } : undefined;
   const t0 = Date.now();
   try {
@@ -33,6 +33,16 @@ export async function GET(req) {
       raw: { type: "text", text: NOTES }, usingDefault: false, builtin: false, fields, options: { style, instructions: q.get("i") || "" } });
     const lines = plan.blocks.map((b) => `[${b.like}] ${b.text ?? JSON.stringify(b.rows)}`);
     const words = plan.blocks.reduce((n, b) => n + String(b.text ?? JSON.stringify(b.rows ?? "")).split(/\s+/).length, 0);
-    return Response.json({ ok: true, style, ms: Date.now() - t0, blocks: plan.blocks.length, words, lines });
-  } catch (err) { return Response.json({ ok: false, error: String(err?.message || err) }, { status: 500 }); }
+    return { ok: true, style, ms: Date.now() - t0, blocks: plan.blocks.length, words, lines };
+  } catch (err) { return { ok: false, error: String(err?.message || err) }; }
+}
+export async function GET(req) {
+  const q = new URL(req.url).searchParams;
+  const key = q.get("key") || "x";
+  if (q.get("start")) {
+    J[key] = { pending: true };
+    after(async () => { J[key] = await job(q.get("style") || "baku", q); });
+    return Response.json({ started: key });
+  }
+  return Response.json(J[key] ?? { missing: key, have: Object.keys(J) });
 }
