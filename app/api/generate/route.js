@@ -1,5 +1,6 @@
 import { resolveInput } from "../../../lib/inputs.js";
-import { analyzeTemplate, describeTemplate, renderDocument, previewToText } from "../../../lib/docx.js";
+import { analyzeTemplate, describeTemplate, renderDocument, previewToText, tableInfo } from "../../../lib/docx.js";
+import { addKit } from "../../../lib/kit.js";
 import { builtinTemplate, paletteDocx } from "../../../lib/defaultTemplate.js";
 import { planDocument } from "../../../lib/ai.js";
 
@@ -22,6 +23,7 @@ export async function POST(req) {
     const usingDefault = !builtin && tplIn.type !== "docx";
     const tpl = analyzeTemplate(builtin ? builtinTemplate(docType) : usingDefault ? paletteDocx() : tplIn.buffer);
     tpl.palette = usingDefault;
+    if (!builtin && !usingDefault) addKit(tpl, tableInfo); // blok rapi (1., a., •, tabel) bergaya template
     tpl.builtin = builtin;
     const plan = await planDocument({
       docType,
