@@ -95,7 +95,7 @@ export default function Landing({ go }) {
           <button className="btn inv big" onClick={() => go("menu")}>Mulai sekarang, gratis <Icon name="i-arrow" className="arr" /></button>
           <button className="btn big" onClick={() => go("ws", "mom", { sample: true })}>Coba dengan contoh notulen</button>
         </div>
-        <div className="trust"><span>Tanpa daftar akun</span><span>Tanpa instal</span><span>File tidak disimpan</span></div>
+        <div className="trust"><span>Tanpa daftar akun</span><span>Tanpa instal</span><span>Tanpa simpan di server</span></div>
 
         <div className="tilt-wrap">
           <div className="tilt" ref={tiltRef}>
@@ -196,7 +196,7 @@ export default function Landing({ go }) {
             <div className="perks">
               <div className="perk"><i>🙅</i><div>Tanpa akun<small>langsung pakai</small></div></div>
               <div className="perk"><i>⚡</i><div>Tanpa instal<small>jalan di browser</small></div></div>
-              <div className="perk"><i>🔒</i><div>File tak disimpan<small>diproses sesaat</small></div></div>
+              <div className="perk"><i>🔒</i><div>Tanpa simpan di server<small>diproses sesaat</small></div></div>
               <div className="perk"><i>📱</i><div>Bisa dari HP<small>tampilan responsif</small></div></div>
             </div>
           </div></div>
@@ -214,7 +214,7 @@ export default function Landing({ go }) {
 
       <footer className="f">
         <Logo small onClick={() => scrollTo({ top: 0, behavior: "smooth" })} />
-        <span>Dokumen diproses sesaat dan tidak disimpan di server. Template tersimpan hanya di browser Anda.</span>
+        <span>Dokumen tidak disimpan di server RapihinDonk!. Isinya dikirim ke layanan AI (Google Gemini) untuk dirapikan, jadi hindari data yang sangat rahasia. Template tersimpan hanya di browser Anda.</span>
       </footer>
     </section>
   );

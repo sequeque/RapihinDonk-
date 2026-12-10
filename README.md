@@ -43,7 +43,8 @@ Sertifikat tidak memakai AI: `lib/fill.js` mengganti penanda `{{...}}` (termasuk
 Sertifikat dibuat bertahap per batch di browser dan dikemas ZIP di sisi klien, jadi tidak terkena batas respons 4,5 MB Vercel.
 
 ## Konfigurasi
-- `MOM_MODEL` (opsional), default `anthropic/claude-sonnet-5.5`.
+- **Gratis (disarankan untuk mulai):** set `GOOGLE_GENERATIVE_AI_API_KEY` dengan API key dari Google AI Studio (aistudio.google.com, tanpa kartu). Aplikasi otomatis memakai Gemini (`gemini-flash-latest`, bisa diganti lewat `GEMINI_MODEL`). Catatan: di paket gratis, Google dapat memakai data untuk meningkatkan layanannya.
+- Tanpa kunci Gemini, aplikasi memakai Vercel AI Gateway dengan `MOM_MODEL` (default `anthropic/claude-sonnet-5.5`).
 - Di Vercel, AI Gateway terautentikasi otomatis lewat OIDC. Di luar Vercel (mis. `npm run dev` lokal), set `AI_GATEWAY_API_KEY`.
 - Menu Sertifikat tidak butuh AI, jadi tetap jalan tanpa kunci.
 
