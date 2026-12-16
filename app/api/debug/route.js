@@ -30,7 +30,7 @@ async function job(style, q) {
   const t0 = Date.now();
   try {
     const plan = await planDocument({ docType: "mom", templateDescription: DESC, templateSource: { type: "docx" }, headingLevels: LV,
-      raw: { type: "text", text: NOTES }, usingDefault: false, builtin: false, fields, options: { style, instructions: q.get("i") || "" } });
+      raw: { type: "text", text: q.get("n") || NOTES }, usingDefault: false, builtin: false, fields, options: { style, instructions: q.get("i") || "" } });
     const lines = plan.blocks.map((b) => `[${b.like}] ${b.text ?? JSON.stringify(b.rows)}`);
     const words = plan.blocks.reduce((n, b) => n + String(b.text ?? JSON.stringify(b.rows ?? "")).split(/\s+/).length, 0);
     return { ok: true, style, ms: Date.now() - t0, blocks: plan.blocks.length, words, lines };
